@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pwa-cache_v85';
+const CACHE_NAME = 'pwa-cache_v86';
 
 const urlsToPrecache = [
 	'index.html',

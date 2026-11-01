@@ -484,6 +484,108 @@
 		<option translate="no" value="8">8</option>
 		<option translate="no" value="9">9</option>
 	</select><br>
+    <input type="checkbox" id="CheckboxAutoMaskSetting" class="custom-checkbox" checked>
+    <label for="CheckboxAutoMaskSetting">Auto Stickering Setting</label>
+
+    <details id="maskOptions">
+            <summary id="summaryMaskOptions">Show Stickering Settings</summary>
+            <div id="preview"></div><br>
+            <div id="preview_solved"></div><br>
+            <button id="autoSetMask" class="button medium" onclick="setStickeringOptionAuto()">Auto</button>
+            <button id="resetMask" class="button medium" onclick="resetStickeringOptions('-')">Reset</button><br><br>
+            <div id="maskOptionsCenterDiv">
+                    <label for="maskOptionCenter">Centers: </label>
+                    <select id="maskOptionCenter">
+                            <option value="-">Regular</option>
+                            <option value="D">Dim</option>
+                            <option value="I">Ignored</option>
+                    </select>
+            </div>
+            <label for="maskOptionsEdge">Edges Options</label><br>
+            <div id="maskOptionsEdge">
+                    <label for="maskOptionDE">Cross: </label>
+                    <select id="maskOptionDE">
+                            <option value="-">Regular</option>
+                            <option value="D">Dim</option>
+                            <option value="?">Oriented</option>
+                            <option value="I">Ignored</option>
+                    </select><br>
+                    <label for="maskOptionBLE">BL Slot: </label>
+                    <select id="maskOptionBLE">
+                            <option value="-">Regular</option>
+                            <option value="D">Dim</option>
+                            <option value="?">Oriented</option>
+                            <option value="I">Ignored</option>
+                    </select><br>
+                    <label for="maskOptionBRE">BR Slot: </label>
+                    <select id="maskOptionBRE">
+                            <option value="-">Regular</option>
+                            <option value="D">Dim</option>
+                            <option value="?">Oriented</option>
+                            <option value="I">Ignored</option>
+                    </select><br>
+                    <label for="maskOptionFRE">FR Slot: </label>
+                    <select id="maskOptionFRE">
+                            <option value="-">Regular</option>
+                            <option value="D">Dim</option>
+                            <option value="?">Oriented</option>
+                            <option value="I">Ignored</option>
+                    </select><br>
+                    <label for="maskOptionFLE">FL Slot: </label>
+                    <select id="maskOptionFLE">
+                            <option value="-">Regular</option>
+                            <option value="D">Dim</option>
+                            <option value="?">Oriented</option>
+                            <option value="I">Ignored</option>
+                    </select><br>
+                    <label for="maskOptionLLE">Last Layer: </label>
+                    <select id="maskOptionLLE">
+                            <option value="-">Regular</option>
+                            <option value="D">Dim</option>
+                            <option value="?">Oriented</option>
+                            <option value="I">Ignored</option>
+                    </select>
+            </div>
+            <label for="maskOptionsCorner">Corners Options</label><br>
+            <div id="maskOptionsCorner">
+                    <label for="maskOptionBLC">BL Slot: </label>
+                    <select id="maskOptionBLC">
+                            <option value="-">Regular</option>
+                            <option value="D">Dim</option>
+                            <option value="?">Oriented</option>
+                            <option value="I">Ignored</option>
+                    </select><br>
+                    <label for="maskOptionBRC">BR Slot: </label>
+                    <select id="maskOptionBRC">
+                            <option value="-">Regular</option>
+                            <option value="D">Dim</option>
+                            <option value="?">Oriented</option>
+                            <option value="I">Ignored</option>
+                    </select><br>
+                    <label for="maskOptionFRC">FR Slot: </label>
+                    <select id="maskOptionFRC">
+                            <option value="-">Regular</option>
+                            <option value="D">Dim</option>
+                            <option value="?">Oriented</option>
+                            <option value="I">Ignored</option>
+                    </select><br>
+                    <label for="maskOptionFLC">FL Slot: </label>
+                    <select id="maskOptionFLC">
+                            <option value="-">Regular</option>
+                            <option value="D">Dim</option>
+                            <option value="?">Oriented</option>
+                            <option value="I">Ignored</option>
+                    </select><br>
+                    <label for="maskOptionLLC">Last Layer: </label>
+                    <select id="maskOptionLLC">
+                            <option value="-">Regular</option>
+                            <option value="D">Dim</option>
+                            <option value="?">Oriented</option>
+                            <option value="I">Ignored</option>
+                    </select>
+            </div>
+    </details>
+    <br>
 	<button id="back" class="button medium" onclick="back()" disabled>Back</button>
 	<button id="next" class="button medium" onclick="genscr()">Next</button><br>
     <div id="spinner" style="display:none; color:#aaa; font-size:20px; margin-bottom:8px;">
@@ -823,7 +925,7 @@
 			'FR FL': 'II--I'
 		};
 
-		function getMaskInputsDouble() {
+		function getAutoMaskInputs() {
 			const slot = document.getElementById("slot").value;
 			const pair_slot = document.getElementById("pair_slot").value;
 			const order = { BL: 0, BR: 1, FR: 2, FL: 3 };
@@ -833,7 +935,7 @@
 			} else {
 				slots = order[slot] <= order[pair_slot] ? `${slot} ${pair_slot}` : `${pair_slot} ${slot}`;
 			}
-			const maskInputCenter = "--";
+			const maskInputCenter = "-";
 			const maskInputEdges = slotToEMaskDouble[slots];
 			const maskInputCorners = slotToCMaskDouble[slots];
 			return { maskInputCenter, maskInputEdges, maskInputCorners };
@@ -852,36 +954,204 @@
 			}
 		}
 
-		function setMask(inputString) {
-			const edgesString = inputString.slice(0, 24);
-			const cornersString = inputString.slice(24, 48);
-			const centersString = inputString.slice(48, 54);
-			const edges = [];
-			for (let i = 0; i < edgesString.length; i += 2) {
-				edges.push({ facelets: [mapFacelet(edgesString[i]), mapFacelet(edgesString[i + 1])] });
-			}
-			const corners = [];
-			for (let i = 0; i < cornersString.length; i += 3) {
-				corners.push({ facelets: [mapFacelet(cornersString[i]), mapFacelet(cornersString[i + 1]), mapFacelet(cornersString[i + 2])] });
-			}
-			const centers = [];
-			for (let i = 0; i < centersString.length; i++) {
-				centers.push({ facelets: [mapFacelet(centersString[i])] });
-			}
-			mask = {
-				orbits: {
-					EDGES: {
-						pieces: edges,
-					},
-					CORNERS: {
-						pieces: corners,
-					},
-					CENTERS: {
-						pieces: centers,
-					},
-				},
-			};
-		}
+		let AutoMaskSetting = true;
+        let tmp_mask = mask;
+
+        function getUIMaskInputs() {
+                const maskInputCenter = document.getElementById("maskOptionCenter").value;
+                const selectsEdges = document.querySelectorAll('#maskOptionsEdge select');
+                const selectsCorners = document.querySelectorAll('#maskOptionsCorner select');
+                const selectedValuesEdges = [];
+                const selectedValuesCorners = [];
+                selectsEdges.forEach(select => selectedValuesEdges.push(select.value));
+                selectsCorners.forEach(select => selectedValuesCorners.push(select.value));
+                return {
+                        maskInputCenter,
+                        maskInputEdges: selectedValuesEdges.join(''),
+                        maskInputCorners: selectedValuesCorners.join('')
+                };
+        }
+
+        function setUIMaskInputs(center, edges, corners) {
+                if (center) {
+                        const centerEl = document.getElementById("maskOptionCenter");
+                        if (centerEl) centerEl.value = center;
+                }
+                if (edges && edges.length === 6) {
+                        const edgeIds = ['maskOptionDE', 'maskOptionBLE', 'maskOptionBRE', 'maskOptionFRE', 'maskOptionFLE', 'maskOptionLLE'];
+                        edgeIds.forEach((id, idx) => {
+                                const el = document.getElementById(id);
+                                if (el) el.value = edges[idx];
+                        });
+                }
+                if (corners && corners.length === 5) {
+                        const cornerIds = ['maskOptionBLC', 'maskOptionBRC', 'maskOptionFRC', 'maskOptionFLC', 'maskOptionLLC'];
+                        cornerIds.forEach((id, idx) => {
+                                const el = document.getElementById(id);
+                                if (el) el.value = corners[idx];
+                        });
+                }
+        }
+
+        function getMaskInputs() {
+                if (AutoMaskSetting) {
+                        return getAutoMaskInputs();
+                }
+                return getUIMaskInputs();
+        }
+
+        function setMask(inputString, setTmp = false) {
+                const edgesString = inputString.slice(0, 24);
+                const cornersString = inputString.slice(24, 48);
+                const centersString = inputString.slice(48, 54);
+                const edges = [];
+                for (let i = 0; i < edgesString.length; i += 2) {
+                        edges.push({ facelets: [mapFacelet(edgesString[i]), mapFacelet(edgesString[i + 1])] });
+                }
+                const corners = [];
+                for (let i = 0; i < cornersString.length; i += 3) {
+                        corners.push({ facelets: [mapFacelet(cornersString[i]), mapFacelet(cornersString[i + 1]), mapFacelet(cornersString[i + 2])] });
+                }
+                const centers = [];
+                for (let i = 0; i < centersString.length; i++) {
+                        centers.push({ facelets: [mapFacelet(centersString[i])] });
+                }
+                const targetMask = {
+                        orbits: { EDGES: { pieces: edges }, CORNERS: { pieces: corners }, CENTERS: { pieces: centers } }
+                };
+                if (setTmp) {
+                        tmp_mask = targetMask;
+                } else {
+                        mask = targetMask;
+                }
+        }
+
+        function syncMaskToCubes() {
+                if (!isFunctionsReady || typeof convertMask !== "function") return;
+                const rot = document.getElementById('rot').value;
+                const scr_text = document.getElementById("scr").innerText || document.getElementById("scr").textContent || "";
+                const scr = scr_fix(scr_text);
+                const mask_input = getMaskInputs();
+                const convertedMask = convertMask(mask_input.maskInputCenter, mask_input.maskInputEdges, mask_input.maskInputCorners, rot);
+                setMask(convertedMask);
+                setMask(convertedMask, true);
+
+                const mainSim = document.querySelector('#show twisty-player');
+                if (mainSim) {
+                        mainSim.experimentalStickeringMaskOrbits = mask;
+                }
+
+                try {
+                        const previewEl = document.getElementById('preview');
+                        if (previewEl) {
+                                previewEl.innerHTML = '<a>Scramble Preview:</a><br>';
+                                const sim = createPlayer(scr ? (scr + " " + rot) : rot, '');
+                                sim.controlPanel = "none";
+                                sim.experimentalStickeringMaskOrbits = tmp_mask;
+                                previewEl.appendChild(sim);
+                        }
+                        const previewSolvedEl = document.getElementById('preview_solved');
+                        if (previewSolvedEl) {
+                                previewSolvedEl.innerHTML = '<a>Solved Preview:</a><br>';
+                                const sim_solved = createPlayer(rot, '');
+                                sim_solved.controlPanel = "none";
+                                sim_solved.experimentalStickeringMaskOrbits = tmp_mask;
+                                previewSolvedEl.appendChild(sim_solved);
+                        }
+                } catch (e) {
+                        console.warn("Preview error:", e);
+                }
+        }
+
+        function resetStickeringOptions(option) {
+                const selectAll = document.querySelectorAll('#maskOptions select');
+                selectAll.forEach(select => select.value = option);
+
+                AutoMaskSetting = false;
+                const cb = document.getElementById('CheckboxAutoMaskSetting');
+                if (cb) cb.checked = false;
+
+                syncMaskToCubes();
+                updateUrlParams();
+        }
+
+        function setStickeringOptionAuto() {
+                const auto = getAutoMaskInputs();
+                setUIMaskInputs(auto.maskInputCenter, auto.maskInputEdges, auto.maskInputCorners);
+
+                AutoMaskSetting = true;
+                const cb = document.getElementById('CheckboxAutoMaskSetting');
+                if (cb) cb.checked = true;
+
+                syncMaskToCubes();
+                updateUrlParams();
+        }
+
+        function updateUrlParams() {
+                const url = new URL(window.location.href);
+                if (!AutoMaskSetting) {
+                        url.searchParams.set('automask', '0');
+                        const maskInputs = getUIMaskInputs();
+                        url.searchParams.set('cmask', `${maskInputs.maskInputCenter}_${maskInputs.maskInputEdges}_${maskInputs.maskInputCorners}`);
+                } else {
+                        url.searchParams.delete('automask');
+                        url.searchParams.delete('cmask');
+                }
+                window.history.replaceState({}, '', url.href);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+                const details_mask_options = document.getElementById("maskOptions");
+                const summary_mask_options = document.getElementById("summaryMaskOptions");
+                if (details_mask_options && summary_mask_options) {
+                        details_mask_options.addEventListener('toggle', () => {
+                                summary_mask_options.textContent = details_mask_options.open ? "Hide Stickering Settings" : "Show Stickering Settings";
+                                if (details_mask_options.open) {
+                                        syncMaskToCubes();
+                                }
+                        });
+                }
+
+                const autoMaskCheckbox = document.getElementById('CheckboxAutoMaskSetting');
+                if (autoMaskCheckbox) {
+                        autoMaskCheckbox.addEventListener('click', function () {
+                                AutoMaskSetting = this.checked;
+                                if (AutoMaskSetting) {
+                                        setStickeringOptionAuto();
+                                } else {
+                                        updateUrlParams();
+                                }
+                        });
+                }
+
+                document.querySelectorAll('#maskOptions select').forEach(select => {
+                        select.addEventListener('change', () => {
+                                AutoMaskSetting = false;
+                                if (autoMaskCheckbox) autoMaskCheckbox.checked = false;
+                                syncMaskToCubes();
+                                updateUrlParams();
+                        });
+                });
+
+                const urlParams = new URLSearchParams(window.location.search);
+                const autoMaskParam = urlParams.get('automask');
+                const cmaskParam = urlParams.get('cmask');
+
+                if (autoMaskParam === '0') {
+                        AutoMaskSetting = false;
+                        if (autoMaskCheckbox) autoMaskCheckbox.checked = false;
+                        if (cmaskParam) {
+                                const parts = cmaskParam.split('_');
+                                if (parts.length === 3) {
+                                        setUIMaskInputs(parts[0], parts[1], parts[2]);
+                                }
+                        }
+                } else {
+                        AutoMaskSetting = true;
+                        const auto = getAutoMaskInputs();
+                        setUIMaskInputs(auto.maskInputCenter, auto.maskInputEdges, auto.maskInputCorners);
+                }
+        });
 
 		function scr_fix(scr) {
 			const fixed_scr = scr_fix2(scr);
@@ -1068,7 +1338,7 @@
 				const convertResult = convert(scr);
 				const result_moves = convertResult[0];
 				const result_rotation = convertResult[1];
-				const mask_input = getMaskInputsDouble();
+				const mask_input = getMaskInputs();
 				const convertedMask = convertMask(mask_input.maskInputCenter, mask_input.maskInputEdges, mask_input.maskInputCorners, result_rotation);
 				setMask(convertedMask);
 				const args = { scr: result_moves, rot: "", slot: slot, pslot: pair_slot, num: parseInt(num, 10), len: parseInt(len, 10), move_restrict: restrict, post_alg: premove, center_offset: center_offset, max_rot_count: parseInt('2', 10), ma2: ma, mcString: mcString };
@@ -1290,8 +1560,13 @@
 				currentUrl.searchParams.set('aslot', `${pair_slot}`);
 				currentUrl.searchParams.set('index', `${messageCount}`);
 				currentUrl.searchParams.set('sol', sol.replace(/ /g, '_').replace(/'/g, '-'));
+                if (!AutoMaskSetting) {
+					currentUrl.searchParams.set('automask', '0');
+					const maskInputs = getUIMaskInputs();
+					currentUrl.searchParams.set('cmask', `${maskInputs.maskInputCenter}_${maskInputs.maskInputEdges}_${maskInputs.maskInputCorners}`);
+				}
 				
-// Compress the link for sharing (v3: query parameters)
+            // Compress the link for sharing (v3: query parameters)
 			let finalLinkUrl = currentUrl.href;
 			if (typeof window.urlParamsCompressor !== 'undefined') {
 				try {
@@ -1458,7 +1733,7 @@
 			const pair_slot = document.getElementById("pair_slot").value;
 			const final_slot = pair_slot + " " + slot;
 			const final_slot_ordered = (['BL', 'BR', 'FR', 'FL'].indexOf(pair_slot) < ['BL', 'BR', 'FR', 'FL'].indexOf(slot)) ? final_slot : slot + " " + pair_slot;
-			const mask_input = getMaskInputsDouble();
+			const mask_input = getMaskInputs();
 			const convertedMask = convertMask(mask_input.maskInputCenter, mask_input.maskInputEdges, mask_input.maskInputCorners, rot);
 			setMask(convertedMask);
 			let cube;

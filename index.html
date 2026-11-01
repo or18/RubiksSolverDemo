@@ -2067,12 +2067,37 @@ Write the //setup comment in the appropriate position when viewing on alg.cubing
             return { maskInputCenter, maskInputEdges, maskInputCorners };
         }
 
+        function setMaskInputs(center, edges, corners) {
+            if (center) {
+                const centerEl = document.getElementById("maskOptionCenter");
+                if (centerEl) centerEl.value = center;
+            }
+            if (edges && edges.length === 6) {
+                const edgeIds = ['maskOptionDE', 'maskOptionBLE', 'maskOptionBRE', 'maskOptionFRE', 'maskOptionFLE', 'maskOptionLLE'];
+                edgeIds.forEach((id, idx) => {
+                    const el = document.getElementById(id);
+                    if (el) el.value = edges[idx];
+                });
+            }
+            if (corners && corners.length === 5) {
+                const cornerIds = ['maskOptionBLC', 'maskOptionBRC', 'maskOptionFRC', 'maskOptionFLC', 'maskOptionLLC'];
+                cornerIds.forEach((id, idx) => {
+                    const el = document.getElementById(id);
+                    if (el) el.value = corners[idx];
+                });
+            }
+        }
+
         function resetStickeringOptions(option) {
             const selectAll = document.querySelectorAll('#maskOptions select');
             selectAll.forEach(select => {
                 select.value = option;
             });
             setMaskTmp();
+            AutoMaskSetting = false;
+            const cb = document.getElementById('CheckboxAutoMaskSetting');
+            if (cb) cb.checked = false;
+            updateUrlParams();
         }
 
         function setStickeringOptionsAutoF2LEdges(slot_edges, option) {
@@ -2237,6 +2262,10 @@ Write the //setup comment in the appropriate position when viewing on alg.cubing
                     resetStickeringOptions('-');
                     break;
             }
+            AutoMaskSetting = true;
+            const cb = document.getElementById('CheckboxAutoMaskSetting');
+            if (cb) cb.checked = true;
+            updateUrlParams();
         }
 
         function mapFacelet(char) {
@@ -3886,6 +3915,17 @@ Write the //setup comment in the appropriate position when viewing on alg.cubing
                 } else {
                     url.searchParams.delete(key);
                 }
+                // Query updates for automask & custom mask
+                if (!AutoMaskSetting) {
+                    url.searchParams.set('automask', '0');
+                    const maskInputs = getMaskInputs();
+                    // Format: center_edges_corners (e.g., -_-IIIII_IIIII)
+                    const cmaskStr = `${maskInputs.maskInputCenter}_${maskInputs.maskInputEdges}_${maskInputs.maskInputCorners}`;
+                    url.searchParams.set('cmask', cmaskStr);
+                } else {
+                    url.searchParams.delete('automask');
+                    url.searchParams.delete('cmask');
+                }
             });
             try {
                 // Use compressed query parameters (v3 format)
@@ -3953,6 +3993,26 @@ Write the //setup comment in the appropriate position when viewing on alg.cubing
                 setMoveCountFromString(mcvParam ?? defaultMcv, finalRestId);
 
                 mavString = urlParams.get(idToKeyMap['mav']);
+
+                const autoMaskParam = urlParams.get('automask');
+                const cmaskParam = urlParams.get('cmask');
+
+                if (autoMaskParam === '0') {
+                    AutoMaskSetting = false;
+                    const autoMaskCheckbox = document.getElementById('CheckboxAutoMaskSetting');
+                    if (autoMaskCheckbox) autoMaskCheckbox.checked = false;
+
+                    if (cmaskParam) {
+                        const parts = cmaskParam.split('_');
+                        if (parts.length === 3) {
+                            setMaskInputs(parts[0], parts[1], parts[2]);
+                        }
+                    }
+                } else {
+                    AutoMaskSetting = true;
+                    const autoMaskCheckbox = document.getElementById('CheckboxAutoMaskSetting');
+                    if (autoMaskCheckbox) autoMaskCheckbox.checked = true;
+                }
             }
             if (solver === "F2L" || solver === "F2L2") {
                 document.getElementById('slot').value = urlParams.get(idToKeyMap['slot']) ? urlParams.get(idToKeyMap['slot']).replace(/_/g, ' ') : defaultValues[solver]['slot'];
@@ -4531,7 +4591,7 @@ Write the //setup comment in the appropriate position when viewing on alg.cubing
                 details.appendChild(link_element3);
                 element.appendChild(details);
                 document.getElementById("countLine").value = messageCount;
-                if (messageCount === 1) {
+                if (messageCount === 1 || sol_input) {
                     try {
                         window.history.replaceState({}, '', finalLinkUrl);
                     } catch (e) {
@@ -6325,12 +6385,17 @@ Write the //setup comment in the appropriate position when viewing on alg.cubing
 
         selectsMaskOptions.forEach(select => {
             select.addEventListener('change', (event) => {
+                AutoMaskSetting = false;
+                const cb = document.getElementById('CheckboxAutoMaskSetting');
+                if (cb) cb.checked = false;
                 setMaskTmp();
+                updateUrlParams();
             });
         });
 
         document.getElementById('CheckboxAutoMaskSetting').addEventListener('click', function () {
             AutoMaskSetting = document.getElementById('CheckboxAutoMaskSetting').checked;
+            updateUrlParams();
         });
 
         const modalOverlay = document.getElementById('modal-overlay');
@@ -6486,6 +6551,15 @@ Write the //setup comment in the appropriate position when viewing on alg.cubing
                     if (deferredAppend) {
                         try {
                             sol_input = true;
+                            const rot = document.getElementById('rot').value;
+                            const convertResult = convert(scr_fix(deferredAppend.scr));
+                            const result_rotation = convertResult[1] + " " + rot;
+                            if (AutoMaskSetting) {
+                                setStickeringOptionAuto();
+                            }
+                            const mask_input = getMaskInputs();
+                            const convertedMask = convertMask(mask_input.maskInputCenter, mask_input.maskInputEdges, mask_input.maskInputCorners, result_rotation);
+                            setMask(convertedMask);
                             appendSol(deferredAppend.scr, deferredAppend.sol);
                         } catch (e) {
                             console.error('Deferred appendSol failed:', e);
