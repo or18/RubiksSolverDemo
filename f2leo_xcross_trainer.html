@@ -1532,6 +1532,7 @@
 				const currentUrl = new URL("index.html", normalizedHref);
 				currentUrl.searchParams.set('solver', 'F2LEO');
 				currentUrl.searchParams.set('scramble', (scr + " // setup\n").replace(/ /g, '_').replace(/'/g, '-'));
+                currentUrl.searchParams.set('num', '100');
 				if (premove !== "") {
 					currentUrl.searchParams.set('premove', pm.replace(/ /g, '_').replace(/'/g, '-'));
 				}
