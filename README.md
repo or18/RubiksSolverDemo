@@ -15,6 +15,7 @@ Customizable scrambler and trainer tools targeting specific solve stages:
 - [**XCross Trainer**](https://or18.github.io/RubiksSolverDemo/xcross_trainer)
 - [**XXCross Trainer**](https://or18.github.io/RubiksSolverDemo/xxcross_trainer)
 - [**XXXCross Trainer**](https://or18.github.io/RubiksSolverDemo/xxxcross_trainer)
+- [**XXXXCross Trainer**](https://or18.github.io/RubiksSolverDemo/xxxxcross_trainer)
 - [**Free Pair Trainer**](https://or18.github.io/RubiksSolverDemo/pairing_trainer)
 - [**XCross Free Pair Trainer**](https://or18.github.io/RubiksSolverDemo/xcross_pairing_trainer)
 - [**Pseudo XCross Trainer**](https://or18.github.io/RubiksSolverDemo/pseudo_xcross_trainer)

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pwa-cache_v87';
+const CACHE_NAME = 'pwa-cache_v88';
 
 const urlsToPrecache = [
 	'index.html',
@@ -31,6 +31,7 @@ const urlsToCache = [
     'xxcross_trainer.html',
     'xxcross_trainer_new.html',
     'xxxcross_trainer.html',
+    'xxxxcross_trainer.html',
     'jsonEditor.html',
     'algTrainer.html',
     'manifest.json',
@@ -117,6 +118,9 @@ const urlsToCache = [
     'src/xxxcrossTrainer/xxxcross_solver_prod.js',
     'src/xxxcrossTrainer/xxxcross_solver_prod.wasm',
     'src/xxxcrossTrainer/worker.js',
+    'src/xxxxcrossTrainer/xxxxcross_solver_prod.js',
+    'src/xxxxcrossTrainer/xxxxcross_solver_prod.wasm',
+    'src/xxxxcrossTrainer/worker.js',
     'src/xcross_free_pair_trainer/production/solver_prod.js',
     'src/xcross_free_pair_trainer/production/solver_prod.wasm',
     'src/xcross_free_pair_trainer/production/worker_prod.js',
