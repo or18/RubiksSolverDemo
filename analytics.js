@@ -95,11 +95,11 @@
 
 			const script = document.createElement('script');
 			script.async = true;
-			script.src = 'https://www.googletagmanager.com/gtag/js?id=G-MXJH30352W';
+			script.src = 'https://www.googletagmanager.com/gtag/js?id=G-FYSEZQCPG0';
 			document.head.appendChild(script);
 
 			gtag('js', new Date());
-			gtag('config', 'G-MXJH30352W');
+			gtag('config', 'G-FYSEZQCPG0');
 
 			window.__gaInitialized = true;
 			console.log('Google Analytics initialized with Consent Mode v2 (default: denied)');
